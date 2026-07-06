@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Geomagic Design X 逆向工程模拟考试</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #f5f7fa; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.65; color: #333; padding-bottom: 40px; }
+.container { max-width: 800px; margin: 0 auto; padding: 14px; }
+.header { text-align: center; margin-bottom: 24px; padding-top: 16px; }
+.header h1 { color: #1a1a2e; font-size: 22px; margin-bottom: 6px; line-height: 1.3; }
+.header p { color: #888; font-size: 14px; }
+.exam-info { background: #e8f4fd; border-left: 4px solid #2196F3; padding: 12px 16px; margin-bottom: 20px; border-radius: 0 8px 8px 0; }
+.exam-info p { margin: 6px 0; color: #1565C0; font-size: 14px; }
+.btn-box { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.btn-primary { background: #2196F3; color: white; border: none; padding: 13px 20px; min-width: 140px; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: 600; transition: all .2s; }
+.btn-primary:active { background: #1976D2; transform: scale(0.97); }
+.btn-secondary { background: #f5f5f5; color: #555; border: 1px solid #ddd; padding: 13px 20px; min-width: 140px; border-radius: 8px; font-size: 15px; cursor: pointer; transition: all .2s; }
+.btn-secondary:active { background: #e8e8e8; transform: scale(0.97); }
+.question-card { background: white; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.question-num { display: inline-flex; align-items: center; justify-content: center; background: #2196F3; color: white; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: bold; margin-right: 8px; }
+.score-tag { color: #999; font-size: 13px; margin-left: 4px; }
+.question-text { font-size: 16px; color: #1a1a2e; line-height: 1.7; margin: 12px 0 14px; }
+.options { display: flex; flex-direction: column; gap: 9px; }
+.option { display: flex; align-items: center; padding: 14px 14px; border: 2px solid #e8e8e8; border-radius: 10px; cursor: pointer; font-size: 15px; transition: all .2s; }
+.option:active { background: #f0f7ff; border-color: #bbdefb; }
+.option.selected { border-color: #2196F3; background: #e3f2fd; }
+.option.correct { border-color: #4CAF50; background: #e8f5e9; }
+.option.wrong { border-color: #f44336; background: #ffebee; }
+.option-letter { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #f0f0f0; color: #555; font-weight: bold; font-size: 14px; margin-right: 10px; flex-shrink: 0; }
+.option.selected .option-letter { background: #2196F3; color: white; }
+.option.correct .option-letter { background: #4CAF50; color: white; }
+.option.wrong .option-letter { background: #f44336; color: white; }
+.progress-bar { width: 100%; height: 6px; background: #e8e8e8; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg,#2196F3,#64B5F6); border-radius: 3px; transition: width .4s; }
+.timer { position: fixed; top: 12px; right: 12px; background: white; padding: 8px 14px; border-radius: 99px; box-shadow: 0 2px 10px rgba(0,0,0,.1); font-size: 15px; font-weight: bold; color: #333; z-index: 99; border: 1px solid #eee; }
+.timer.warning { color: #f44336; animation: pulse 1s infinite; border-color: #ffcdd2; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.score-panel { text-align: center; padding: 30px 16px; background: white; border-radius: 16px; box-shadow: 0 3px 18px rgba(0,0,0,.07); margin-bottom: 20px; }
+.score-number { font-size: 64px; font-weight: bold; color: #2196F3; line-height: 1; }
+.score-label { font-size: 17px; color: #888; margin-top: 6px; }
+.score-message { margin-top: 18px; font-size: 17px; color: #555; font-weight: 500; }
+.score-stats { margin-top: 10px; padding: 12px; background: #f8f9fa; border-radius: 8px; color: #666; font-size: 14px; }
+.review-item { background: #f8f9fa; padding: 14px; border-radius: 10px; margin: 10px 0; text-align: left; border-left: 4px solid #ccc; }
+.review-item.correct { border-left-color: #4CAF50; background: #f1f8e9; }
+.review-item.wrong { border-left-color: #f44336; background: #ffebee; }
+.review-item strong { font-size: 15px; }
+.review-item p { margin: 6px 0; font-size: 14px; }
+.review-item .ans-wrong { color: #c62828; font-weight: 600; }
+.review-options { margin-top: 10px; }
+.review-options .ropt { padding: 8px 10px; margin: 5px 0; border-radius: 6px; font-size: 14px; }
+.review-options .ropt.wrong { background: #ffebee; color: #c62828; }
+.review-options .ropt.normal { background: #f5f5f5; color: #666; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn .4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:480px) {
+    .container { padding: 10px; }
+    .header h1 { font-size: 20px; }
+    .question-card { padding: 14px; }
+    .timer { top:8px; right:8px; font-size:14px; padding:6px 10px; }
+    .score-number { font-size: 52px; }
+    .option { padding: 12px 12px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="timer" class="timer" style="display:none">⏱️ <span id="timeDisplay">30:00</span></div>
+
+<div id="startPage" class="page active">
+<div class="header">
+<h1>🎓 Geomagic Design X 逆向工程考试</h1>
+<p>参考教材：《Geomagic Design X三维建模案例教程》</p>
+</div>
+<div class="exam-info">
+<p>📋 <strong>考试规则</strong></p>
+<p>• 随机抽取 6 道四选一选择题，每题 5 分，满分 30 分</p>
+<p>• 每道题目选项顺序随机打乱，避免集中同一选项</p>
+<p>• 答题时间：30 分钟（超时自动交卷）</p>
+<p>• 沈老师专用模拟练习，请好好复习</p>
+</div>
+<div class="btn-box" style="margin-top:32px">
+<button class="btn-primary" onclick="startExam()">🚀 开始考试</button>
+</div>
+</div>
+
+<div id="examPage" class="page">
+<div class="header">
+<h1>📝 正在答题</h1>
+<p>请选择每道题的正确答案，共 6 题</p>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+<div id="questionsContainer"></div>
+<div class="btn-box" style="margin-top:24px;margin-bottom:30px">
+<button class="btn-primary" onclick="submitExam()">✅ 提交答卷</button>
+</div>
+</div>
+
+<div id="resultPage" class="page">
+<div class="score-panel">
+<div class="score-number" id="scoreNumber">0</div>
+<div class="score-label">分 / 30 分</div>
+<div class="score-message" id="scoreMessage"></div>
+<div class="score-stats" id="scoreStats"></div>
+<div class="btn-box" style="margin-top:24px">
+<button class="btn-primary" onclick="reviewAnswers()">📖 查看错题</button>
+<button class="btn-secondary" onclick="restartExam()">🔄 重新考试</button>
+</div>
+</div>
+<div id="reviewSection" style="display:none"></div>
+</div>
+</div>
+
+<script>
+// ===== 哈希验证函数（无明文答案）=====
+function hashOption(text, qid, key) {
+  var data = text + '|' + qid + '|' + key;
+  var hash = 0;
+  for (var i = 0; i < data.length; i++) {
+    hash = ((hash << 5) - hash + data.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash) % 100;
+}
+// 获取原始题库正确选项下标
+function getOriginCorrectIdx(q) {
+  for (var i = 0; i < 4; i++) {
+    if (hashOption(q.opts[i], q.id, q.key) < 25) {
+      return i;
+    }
+  }
+  return 0;
+}
+// 数组洗牌工具
+function shuffleArr(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+// 单题打乱选项
+function shuffleQuestionOptions(q) {
+  const originCorrect = getOriginCorrectIdx(q);
+  const originOpts = q.opts.slice();
+  let idxList = shuffleArr([0,1,2,3]);
+  let shuffledOpts = [];
+  let correctNewIdx = 0;
+  let originMap = [];
+  for(let newIdx=0; newIdx<4; newIdx++){
+    let oldIdx = idxList[newIdx];
+    originMap[newIdx] = oldIdx;
+    shuffledOpts.push(originOpts[oldIdx]);
+    if(oldIdx === originCorrect){
+      correctNewIdx = newIdx;
+    }
+  }
+  return {
+    shuffledOpts,
+    correctNewIdx,
+    originMap
+  }
+}
+var questionBank = [{"id":1,"q":"Geomagic Design X 软件的前身是韩国 INUS 公司出品的哪款软件？","opts":["Control X","Rapid Form","Geomagic Wrap","Geomagic Studio"],"key":42892},{"id":2,"q":"《Geomagic Design X三维建模案例教程》中，逆向工程的关键技术流程不包括以下哪一项？","opts":["点云采集与处理","正向参数化设计","误差分析与输出","逆向模型重构"],"key":949966},{"id":3,"q":"在 Geomagic Design X 中，点云数据导入后，用于去除明显偏离主体数据的杂散点的操作是？","opts":["点云过滤杂点","点云数据采样","构造三角面片","点云平滑处理"],"key":763349},{"id":4,"q":"点云数据处理中，'点云采样'的主要作用是？","opts":["精简数据提效率","转换三角面片网","去除杂散噪声点","平滑表面消噪声"],"key":227980},{"id":5,"q":"点云数据处理中，'点云平滑'操作的主要目的是？","opts":["消除扫描噪声","转为实体模型","减少数据量","去除杂散点"],"key":195518},{"id":6,"q":"三角网格面片修补中，用于填补网格表面孔洞的工具是？","opts":["补洞","松弛","简化","偏移"],"key":560541},{"id":7,"q":"面片优化操作中，'松弛'工具的作用是？","opts":["去除表面噪声","填补网格孔洞","偏移网格表面","减少三角面片"],"key":798508},{"id":8,"q":"面片优化操作中，'简化'工具的作用是？","opts":["精简面片数量","使表面更光滑","填补网格孔洞","反转法线方向"],"key":32359},{"id":9,"q":"点云数据处理中，'构造面片'操作完成后得到的数据类型是？","opts":["实体模型","三角网格面片","NURBS曲面","点云数据"],"key":709759},{"id":10,"q":"在面片修复与处理阶段，'三角网格面片修补'不包括以下哪项操作？","opts":["修复相交面","点云采样","去除钉状物","填补孔洞"],"key":695176},{"id":11,"q":"在维纳斯石膏像模型重构案例中，由于模型为自由曲面，任务2采用了哪种方法完成模型重构？","opts":["自动拟合曲面","探测特征建模","草图实体建模","放样建模"],"key":350696},{"id":12,"q":"维纳斯石膏像模型重构属于哪种类型的逆向建模？","opts":["自由曲面自动拟合","装配体组合建模","草图拉伸旋转建模","实体特征参数化"],"key":737597},{"id":13,"q":"在维纳斯石膏像案例中，由于模型表面为复杂自由曲面，最适合采用的建模策略是？","opts":["自动曲面直接拟合","探测圆柱和平面","3-2-1对齐实体建模","手动绘制草图拉伸"],"key":2265},{"id":14,"q":"维纳斯石膏像案例在面片优化阶段，不需要进行的操作是？","opts":["松弛","探测特征","补洞","去除钉状物"],"key":60587},{"id":15,"q":"使用'自动曲面'功能生成的曲面类型是？","opts":["三角网格面片","参数化可编辑曲面","NURBS曲面","实体模型"],"key":701874},{"id":16,"q":"维纳斯石膏像案例中，误差分析主要比较的是？","opts":["不同扫描视角数据","自动曲面与网格面片","点云与实体模型","自动曲面与原始点云"],"key":406196},{"id":17,"q":"在自由曲面模型重构中，'自动曲面'功能生成的模型能否直接导出为可编辑的参数化CAD模型？","opts":["需重新参数化建模","不可以只能渲染","可以但只能改尺寸","可以完全可编辑"],"key":213576},{"id":18,"q":"三坐标检测标准件模型重构案例主要练习的是哪种几何体的建模？","opts":["规则几何体","有机曲面体","钣金件特征","自由曲面体"],"key":86753},{"id":19,"q":"在三坐标检测标准件案例中，创建坐标系时通常采用的对齐方式是？","opts":["3-2-1对齐","手动对齐","自动对齐","最佳拟合对齐"],"key":412663},{"id":20,"q":"在三坐标检测标准件案例中，'探测'（Detect）功能主要用于识别哪种特征？","opts":["自由曲面区域特征","规则特征平面圆柱孔","网格表面孔洞区域","扫描噪声杂点区域"],"key":526699},{"id":21,"q":"在三坐标检测标准件案例中，创建的特征类型不包括？","opts":["混合实体","拉伸实体","曲面特征","旋转实体"],"key":405542},{"id":22,"q":"三坐标检测标准件案例中，创建基准面的主要作用是？","opts":["删除多余数据","用于渲染显示","用于导出文件","建立坐标系参考"],"key":633742},{"id":23,"q":"在规则几何体建模中，'回滚'（Roll Back）功能的优势是？","opts":["任意节点修改参数","只能查看历史","只能撤销一步","只能删除特征"],"key":198243},{"id":24,"q":"在三坐标检测标准件模型重构案例中，创建的特征包括拉伸实体、曲面和？","opts":["混合实体","纯实体","壳体特征","管道特征"],"key":387959},{"id":25,"q":"在三坐标检测标准件模型重构案例中，对齐坐标系时创建的基准面数量是？","opts":["3个","2个","4个","1个"],"key":808044},{"id":26,"q":"在 Geomagic Design X 中，'领域组'功能的主要作用是？","opts":["自动分割几何区域","定义材料属性","分不同颜色区域","创建装配层级"],"key":1356},{"id":27,"q":"领域组划分完成后，用于调整领域组范围的按钮是？","opts":["扩大和缩小","删除按钮","合并按钮","分割按钮"],"key":28537},{"id":28,"q":"在创建坐标系时，'手动对齐'命令支持的坐标系创建方法不包括？","opts":["最佳拟合对齐","3-2-1对齐方式","X-Y-Z对齐方式","目标坐标或X-Y-Z"],"key":123857},{"id":29,"q":"在叶片模型重构案例中，创建坐标系时'移动'设置为'3-2-1'，其中'线'选择的是？","opts":["叶片的圆柱体","坐标系原点","叶片底座的平面","叶片的自由曲面"],"key":19341},{"id":30,"q":"在叶片模型案例中，创建坐标系时'3-2-1'对齐的'3'指的是？","opts":["3个旋转方向","3个点定义主基准","3个平面","3个坐标轴"],"key":427653},{"id":31,"q":"在叶片模型重构案例中，领域组划分后创建坐标系时，'平面'选择的是？","opts":["叶片的自由曲面","叶片底座的平面","坐标系原点","叶片的圆柱体"],"key":22748},{"id":32,"q":"叶片模型重构案例中，叶片主体属于哪种几何类型？","opts":["纯平面","球体","自由曲面","圆柱体"],"key":84643},{"id":33,"q":"叶片模型案例中，底座通常属于哪种几何类型？","opts":["圆柱体","自由曲面","平面","圆锥体"],"key":505145},{"id":34,"q":"叶片模型重构时，对于圆柱形底座部分最高效的建模方法是？","opts":["探测圆柱提取参数","自动曲面拟合","手动绘制圆拉伸","放样建模"],"key":59776},{"id":35,"q":"叶片模型的曲面部分通常采用哪种方法重构？","opts":["拟合或自动曲面","拉伸建模","扫掠建模","旋转建模"],"key":718343},{"id":36,"q":"在叶片模型案例中，'对称'功能可以用来？","opts":["补全缺失对称部分","仅用于镜像显示","导出对称图形","创建装配体"],"key":389011},{"id":37,"q":"使用'草图'功能进行逆向建模时，'切片'工具的作用是？","opts":["截取网格生成轮廓","将模型切成两半","删除不需要网格","导出二维图像"],"key":568373},{"id":38,"q":"在遥控器模型重构案例中，创建模型特征时首先进行的操作是？","opts":["倒圆角","领域组划分","构造曲面","创建混合实体"],"key":512031},{"id":39,"q":"在电话听筒模型重构案例中，模型构建主要采用的建模方法是？","opts":["曲面实体混合建模","自动曲面生成","纯实体建模","纯曲面建模"],"key":83754},{"id":40,"q":"在遥控器模型案例中，'构造曲面'步骤的主要目的是？","opts":["直接生成最终模型","构建外壳曲面形状","创建坐标系","修复网格孔洞"],"key":784972},{"id":41,"q":"遥控器模型案例中，'倒圆角'操作通常在哪个步骤之后进行？","opts":["构造曲面之后","领域组划分之后","误差分析之后","创建混合实体之后"],"key":162084},{"id":42,"q":"在遥控器模型中，按钮孔位通常采用哪种建模方法创建？","opts":["放样建模","草图拉伸切除","旋转建模","自动曲面"],"key":40070},{"id":43,"q":"遥控器模型案例中，'修剪'操作的作用是？","opts":["裁剪点云数据","曲面实体修剪多余","修剪坐标系","删除多余网格"],"key":682479},{"id":44,"q":"遥控器模型重构时，电池仓凹槽通常通过哪种方式创建？","opts":["拉伸切除布尔减","放样增加","自动填充","添加材料"],"key":141751},{"id":45,"q":"电话听筒模型重构案例中，听筒手柄部分最适合使用哪种建模方法？","opts":["纯拉伸","放样建模","阵列","纯旋转"],"key":439215},{"id":46,"q":"在电话听筒模型中，话筒和听筒两端的曲面通常采用？","opts":["旋转或放样体","阵列体","平面","拉伸体"],"key":701270},{"id":47,"q":"电话听筒模型案例中，'曲面与实体混合建模'的含义是？","opts":["只用实体不用曲面","部分曲面部分实体","曲面实体完全独立","只用曲面不用实体"],"key":847329},{"id":48,"q":"在电话听筒模型重构中，'扫掠'（Sweep）特征通常用于创建？","opts":["沿路径变化截面","等截面体","平面","回转体"],"key":602556},{"id":49,"q":"电话听筒模型案例中，连接话筒和听筒的过渡曲面通常采用？","opts":["放样混接曲面","阵列","拉伸","旋转"],"key":472334},{"id":50,"q":"在电话听筒模型中，'抽壳'（Shell）操作的作用是？","opts":["内部掏空成薄壁件","增加壁厚","加厚曲面","删除外部曲面"],"key":647011},{"id":51,"q":"在安全锤模型重构案例中，该案例来源于哪一年的全国技能大赛样题？","opts":["2014年","2015年","2012年","2013年"],"key":92082},{"id":52,"q":"安全锤模型重构案例来源于哪类比赛？","opts":["全国职业院校技能大赛","全国大学生机械创新设计","世界技能大赛竞赛","全国教师教学能力大赛"],"key":455484},{"id":53,"q":"安全锤模型中，锤头部分通常属于哪种几何特征？","opts":["自由曲面","管道","钣金件","规则实体"],"key":382835},{"id":54,"q":"在安全锤模型重构中，锤柄的防滑纹理通常通过哪种方式创建？","opts":["拉伸切除阵列","旋转建模","放样建模","自动曲面"],"key":599303},{"id":55,"q":"安全锤模型案例中，'设计意图'（Design Intent）功能的作用是？","opts":["拟合理想恢复设计","改变材料属性","自动删除变形区","调整渲染效果"],"key":393352},{"id":56,"q":"安全锤模型重构时，如果扫描数据有轻微变形，应该？","opts":["拟合理想形状","忽略不管","按变形数据建模","删除变形部分"],"key":904075},{"id":57,"q":"在安全锤模型中，锤头与锤柄的连接处通常需要创建？","opts":["孔洞","尖角","倒圆角过渡曲面","平面"],"key":357766},{"id":58,"q":"在车门把手模型重构案例中，创建模型特征的步骤顺序正确的是？","opts":["构造曲面→主要特征→简单特征→倒圆角","主要特征→构造曲面→简单特征→倒圆角","构造曲面→倒圆角→主要特征→简单特征","简单特征→构造曲面→主要特征→倒圆角"],"key":13353},{"id":59,"q":"车门把手模型重构案例来源于哪一年的全国职业院校技能大赛赛题？","opts":["2014年","2013年","2015年","2012年"],"key":429561},{"id":60,"q":"车门把手模型案例中，'局部主要特征'通常指的是？","opts":["主体曲面和安装结构","文字和logo","圆角和小孔","颜色区域"],"key":5995},{"id":61,"q":"车门把手模型中，'局部简单特征'通常包括？","opts":["安装孔倒角小凸台","基准面","主体曲面","坐标系"],"key":59963},{"id":62,"q":"在车门把手模型重构中，把手的主体形状通常先通过哪种方式创建？","opts":["曲面加厚生成实体","自动曲面","旋转建模","直接拉伸"],"key":383198},{"id":63,"q":"车门把手模型案例中，安装孔位通常通过哪种方式定位？","opts":["探测特征草图约束","随机放置","手动拖动","自动识别"],"key":312988},{"id":64,"q":"在车门把手模型重构案例中，'添加局部主要特征'之前必须完成的步骤是？","opts":["创建倒圆角","构造曲面","误差分析","添加局部简单特征"],"key":670495},{"id":65,"q":"在汽车后视镜模型重构案例中，安装基座建立完成后，下一步建立的是？","opts":["底座平面","外壳曲面","过渡区域","镜面区域"],"key":86726},{"id":66,"q":"汽车后视镜模型重构案例来源于哪类比赛？","opts":["全国机械职业院校教师赛","全国职业院校学生赛","全国大学生创新大赛","世界技能大赛"],"key":986289},{"id":67,"q":"汽车后视镜模型案例中，建模的第一步通常是？","opts":["建立安装基座","创建外壳曲面","创建镜面区域","添加倒圆角"],"key":53937},{"id":68,"q":"在汽车后视镜模型中，'过渡区域'指的是？","opts":["基座与外壳连接曲面","边缘倒角","底座平面","镜面区域"],"key":48924},{"id":69,"q":"汽车后视镜外壳曲面通常采用哪种方法构建？","opts":["纯旋转","构造或拟合曲面","阵列","纯拉伸"],"key":30412},{"id":70,"q":"在汽车后视镜模型中，镜面区域通常？","opts":["与外壳一体成型","不需要建模","用自动曲面生成","单独创建后装配"],"key":867990},{"id":71,"q":"汽车后视镜模型案例中，外壳与基座之间的连接处通常需要？","opts":["删除连接部分","创建过渡曲面倒圆角","保持尖角","增加壁厚"],"key":356018},{"id":72,"q":"在《Geomagic Design X三维建模案例教程》的每个项目案例中，任务3统一进行的是？","opts":["误差分析文件输出","点云数据处理","创建模型特征","领域组划分"],"key":417752},{"id":73,"q":"误差分析中，通过色谱图直观显示重建模型与原始扫描数据之间误差分布的分析称为？","opts":["应力分析","偏差分析","模流分析","壁厚分析"],"key":480385},{"id":74,"q":"Geomagic Design X 支持将逆向模型导出为多种 CAD 格式，以下哪种格式是常用的中性 CAD 交换格式？","opts":["STEP","PLY","OBJ","STL"],"key":468435},{"id":75,"q":"在误差分析中，如果重建模型与原始扫描数据的偏差较大，应该首先检查的是？","opts":["软件版本","坐标系对齐准确","文件输出格式","电脑配置"],"key":238474},{"id":76,"q":"在 Geomagic Design X 中，'拟合曲面'（Fit Surface）与'自动曲面'（Auto Surface）的主要区别是？","opts":["拟合更精确可局部控制","自动曲面更精确","拟合只能用于平面","没有区别功能相同"],"key":577097},{"id":77,"q":"《Geomagic Design X三维建模案例教程》中，8 个项目案例按照难度由浅入深排列，第一个案例是？","opts":["维纳斯石膏像重构","叶片模型重构","三坐标检测标准件","遥控器模型重构"],"key":112002},{"id":78,"q":"《Geomagic Design X三维建模案例教程》的编写特色是？","opts":["仅适用于本科教学","真实工程校企联手打造","纯理论讲解无实操","仅含软件基础操作"],"key":640753},{"id":79,"q":"《Geomagic Design X三维建模案例教程》中，每个项目案例都包含的三个任务阶段是？","opts":["点云处理建模误差输出","导入修复导出","扫描建模打印","对齐建模渲染"],"key":434248},{"id":80,"q":"在维纳斯石膏像模型重构案例中，由于模型表面为复杂自由曲面，不适合采用的方法是？","opts":["草图拉伸建模","面片优化","自动拟合曲面","误差分析"],"key":991836},{"id":81,"q":"在遥控器模型重构案例中，'倒圆角'操作是在哪个步骤之后进行的？","opts":["构造曲面之后","误差分析之后","创建混合实体之后","领域组划分之后"],"key":932261},{"id":82,"q":"在汽车后视镜模型重构案例中，该案例来源于哪类比赛赛题？","opts":["全国机械职业院校教师赛","全国大学生机械创新设计","全国高职院校学生赛","世界技能大赛"],"key":10059}];
+
+var currentQuestions = [], userAnswers = {}, examResults = [], finalScore = 0;
+var timerInterval = null, timeRemaining = 1800, examSubmitted = false;
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+function formatTime(sec) {
+  var m = Math.floor(sec / 60).toString().padStart(2, '0');
+  var s = (sec % 60).toString().padStart(2, '0');
+  return m + ':' + s;
+}
+
+// 均衡处理：避免连续3题同一正确选项
+function balanceQuestionOptions(questionList) {
+  let maxLoop = 20;
+  while(maxLoop > 0){
+    let repeatFlag = false;
+    for(let i=2; i<questionList.length; i++){
+      const opt1 = questionList[i-2].correctNewIdx;
+      const opt2 = questionList[i-1].correctNewIdx;
+      const opt3 = questionList[i].correctNewIdx;
+      if(opt1 === opt2 && opt2 === opt3){
+        const originQ = questionList[i].originQ;
+        const shuffleInfo = shuffleQuestionOptions(originQ);
+        questionList[i].shuffledOpts = shuffleInfo.shuffledOpts;
+        questionList[i].correctNewIdx = shuffleInfo.correctNewIdx;
+        questionList[i].originMap = shuffleInfo.originMap;
+        questionList[i].originQ = originQ;
+        repeatFlag = true;
+        break;
+      }
+    }
+    if(!repeatFlag) break;
+    maxLoop--;
+  }
+  return questionList;
+}
+
+function startExam() {
+  let raw6 = shuffle(questionBank).slice(0, 6);
+  let processedList = [];
+  raw6.forEach(q=>{
+    const info = shuffleQuestionOptions(q);
+    processedList.push({
+      originQ: q,
+      shuffledOpts: info.shuffledOpts,
+      correctNewIdx: info.correctNewIdx,
+      originMap: info.originMap
+    })
+  })
+  currentQuestions = balanceQuestionOptions(processedList);
+
+  userAnswers = {}; examResults = []; finalScore = 0;
+  timeRemaining = 1800; examSubmitted = false;
+  showPage('examPage');
+  document.getElementById('timer').style.display = 'block';
+  document.getElementById('reviewSection').style.display = 'none';
+  renderQuestions(); startTimer(); updateProgress();
+}
+
+function renderQuestions() {
+  var container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  currentQuestions.forEach(function(item, i) {
+    const q = item.originQ;
+    const shuffledOpts = item.shuffledOpts;
+    var card = document.createElement('div');
+    card.className = 'question-card';
+    card.style.animation = 'fadeIn .4s ease ' + (i * 0.07) + 's both';
+    var optsHtml = '';
+    shuffledOpts.forEach(function(opt, idx) {
+      var letters = ['A','B','C','D'];
+      optsHtml += '<div class="option" id="opt-' + q.id + '-' + idx + '" onclick="selectOption(' + q.id + ',' + idx + ')"><span class="option-letter">' + letters[idx] + '</span><span>' + opt + '</span></div>';
+    });
+    card.innerHTML = '<div style="margin-bottom:10px"><span class="question-num">' + (i+1) + '</span><span class="score-tag">（5分）</span></div><div class="question-text">' + q.q + '</div><div class="options">' + optsHtml + '</div>';
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qid, optIdx) {
+  if (examSubmitted) return;
+  var targetItem = currentQuestions.find(function(item) { return item.originQ.id === qid; });
+  if (!targetItem) return;
+  targetItem.shuffledOpts.forEach(function(_, idx) {
+    document.getElementById('opt-' + qid + '-' + idx).classList.remove('selected');
+  });
+  document.getElementById('opt-' + qid + '-' + optIdx).classList.add('selected');
+  userAnswers[qid] = optIdx;
+  updateProgress();
+}
+
+function updateProgress() {
+  var done = Object.keys(userAnswers).length;
+  document.getElementById('progressBar').style.width = (done / 6 * 100) + '%';
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  document.getElementById('timeDisplay').textContent = formatTime(timeRemaining);
+  document.getElementById('timer').classList.remove('warning');
+  timerInterval = setInterval(function() {
+    timeRemaining--;
+    document.getElementById('timeDisplay').textContent = formatTime(timeRemaining);
+    if (timeRemaining <= 300) document.getElementById('timer').classList.add('warning');
+    if (timeRemaining <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function submitExam() {
+  if (examSubmitted) return;
+  examSubmitted = true;
+  clearInterval(timerInterval);
+  var score = 0;
+  examResults = [];
+  currentQuestions.forEach(function(item) {
+    const q = item.originQ;
+    const shuffledOpts = item.shuffledOpts;
+    const correctIdx = item.correctNewIdx;
+    var userAns = userAnswers[q.id];
+    var isCorrect = (userAns === correctIdx);
+    if (isCorrect) score += 5;
+    examResults.push({
+      questionItem: item,
+      userAnswer: userAns,
+      isCorrect: isCorrect
+    });
+    shuffledOpts.forEach(function(_, idx) {
+      var el = document.getElementById('opt-' + q.id + '-' + idx);
+      if (!el) return;
+      el.style.pointerEvents = 'none';
+      if (idx === userAns && !isCorrect) { el.classList.add('wrong'); }
+    });
+  });
+  finalScore = score;
+  showPage('resultPage');
+  document.getElementById('timer').style.display = 'none';
+  animateScore(score);
+}
+
+function animateScore(target) {
+  var el = document.getElementById('scoreNumber');
+  var cur = 0;
+  var step = target / 25;
+  var iv = setInterval(function() {
+    cur += step;
+    if (cur >= target) { cur = target; clearInterval(iv); }
+    el.textContent = Math.round(cur);
+  }, 40);
+  var msg = '';
+  if (target >= 27) msg = '🏆 优秀！对 Geomagic Design X 掌握非常扎实！';
+  else if (target >= 21) msg = '👍 良好！基础知识掌握不错，还有提升空间。';
+  else if (target >= 15) msg = '📚 及格！建议加强软件操作练习。';
+  else msg = '💪 需要努力！建议系统学习 Geomagic Design X 各功能模块。';
+  document.getElementById('scoreMessage').textContent = msg;
+  var used = 1800 - timeRemaining;
+  var um = Math.floor(used / 60);
+  var us = used % 60;
+  document.getElementById('scoreStats').textContent = '答对 ' + (target / 5) + ' / 6 题，用时 ' + um + ' 分 ' + us + ' 秒';
+}
+
+function reviewAnswers() {
+  var sec = document.getElementById('reviewSection');
+  sec.style.display = 'block';
+  var wrongCount = examResults.filter(function(r) { return !r.isCorrect; }).length;
+  var html = '<h3 style="text-align:center;margin-bottom:16px;font-size:18px">📖 错题回顾（仅展示你的错误答案，不显示正确选项）</h3>';
+  if (wrongCount === 0) {
+    html += '<div style="text-align:center;padding:20px;color:#4CAF50;font-size:16px">🎉 太棒了！全部答对，没有错题！</div>';
+    sec.innerHTML = html;
+    sec.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  var letters = ['A','B','C','D'];
+  examResults.forEach(function(r, i) {
+    if (r.isCorrect) return;
+    const item = r.questionItem;
+    const qtext = item.originQ.q;
+    const shuffledOpts = item.shuffledOpts;
+    var optsHtml = '<div class="review-options">';
+    shuffledOpts.forEach(function(opt, idx) {
+      var ocls = 'normal';
+      // 只标记用户选错，不显示正确答案
+      if (idx === r.userAnswer) ocls = 'wrong';
+      optsHtml += '<div class="ropt ' + ocls + '">' + letters[idx] + '. ' + opt + '</div>';
+    });
+    optsHtml += '</div>';
+    html += '<div class="review-item wrong"><strong>❌ 第 ' + (i+1) + ' 题</strong><p style="margin-top:8px;color:#333">' + qtext + '</p>' + optsHtml + '<p style="margin-top:8px">你的答案：<span class="ans-wrong">' + (r.userAnswer !== undefined ? letters[r.userAnswer] : '（未作答）') + '</span></p></div>';
+  });
+  sec.innerHTML = html;
+  sec.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartExam() {
+  showPage('startPage');
+}
+</script>
+</body>
+</html>
